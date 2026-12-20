@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zenith — Modern Engineering & Agile Workspace</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Vue 3 CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #334155; }
+  </style>
+</head>
+
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased overflow-hidden transition-colors duration-150">
+  <div id="app" class="flex h-screen w-screen overflow-hidden">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="w-64 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col shrink-0 select-none">
+      <!-- Logo -->
+      <div class="h-16 px-6 flex items-center gap-3 border-b border-slate-200 dark:border-slate-800">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-sm shadow-indigo-500/30">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <div class="font-extrabold text-base tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5">
+            <span>ZENITH</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">PRO</span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-medium">Agile Workspace</div>
+        </div>
+      </div>
+
+      <!-- Nav Links -->
+      <nav class="p-4 space-y-1.5 flex-1">
+        <button
+          @click="currentTab = 'board'"
+          :class="[
+            'w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+            currentTab === 'board'
+              ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400 font-semibold'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+          ]"
+        >
+          <div class="flex items-center gap-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+            </svg>
+            <span>Kanban Board</span>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-mono">
+            {{ tasks.length }}
+          </span>
+        </button>
+
+        <button
+          @click="currentTab = 'backlog'"
+          :class="[
+            'w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+            currentTab === 'backlog'
+              ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400 font-semibold'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+          ]"
+        >
+          <div class="flex items-center gap-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            </svg>
+            <span>Backlog List</span>
+          </div>
+        </button>
+
+        <button
+          @click="currentTab = 'analytics'"
+          :class="[
+            'w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+            currentTab === 'analytics'
+              ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400 font-semibold'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+          ]"
+        >
+          <div class="flex items-center gap-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            <span>Analytics & Velocity</span>
+          </div>
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        </button>
+
+        <button
+          @click="currentTab = 'team'"
+          :class="[
+            'w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+            currentTab === 'team'
+              ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400 font-semibold'
+              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+          ]"
+        >
+          <div class="flex items-center gap-3">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <span>Team & Capacity</span>
+          </div>
+        </button>
+      </nav>
+
+      <!-- Sprint Completion Widget -->
+      <div class="p-4 m-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-medium text-slate-500 dark:text-slate-400">Sprint 34 Progress</span>
+          <span class="font-bold text-slate-900 dark:text-white">{{ metrics.completionRate }}%</span>
+        </div>
+        <div class="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
+          <div class="bg-indigo-600 h-1.5 rounded-full transition-all duration-300" :style="{ width: `${metrics.completionRate}%` }"></div>
+        </div>
+        <div class="mt-2 text-[11px] text-slate-500 dark:text-slate-400 flex justify-between">
+          <span>{{ metrics.completedPoints }} / {{ metrics.totalPoints }} pts</span>
+          <span>{{ metrics.urgent }} urgent</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN VIEW ================= -->
+    <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+      <!-- Header -->
+      <header class="h-16 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 flex items-center justify-between sticky top-0 z-20">
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <h1 class="font-bold text-slate-900 dark:text-white text-base tracking-tight">Sprint 34: Orion</h1>
+          </div>
+          <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800">
+            4 days left
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <!-- Filter Search -->
+          <div class="relative w-48 sm:w-60">
+            <input
+              v-model="searchQuery"
+              type="text"
+              placeholder="Search issues..."
+              class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            />
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+
+          <!-- Priority Filter -->
+          <select
+            v-model="selectedPriority"
+            class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 focus:outline-none"
+          >
+            <option value="all">All Priorities</option>
+            <option value="urgent">Urgent</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+
+          <!-- New Issue Button -->
+          <button
+            @click="isCreateModalOpen = true"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-all"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>New Issue</span>
+          </button>
+
+          <!-- Dark/Light Theme -->
+          <button
+            @click="toggleTheme"
+            class="p-2 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            title="Toggle theme"
+          >
+            <span v-if="isDark">☀️</span>
+            <span v-else>🌙</span>
+          </button>
+
+          <!-- Profile -->
+          <img
+            class="w-8 h-8 rounded-full ring-2 ring-indigo-500/20 object-cover"
+            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250"
+            alt="Alex Rivera"
+          />
+        </div>
+      </header>
+
+      <!-- Main Content Outlet -->
+      <main class="flex-1 overflow-hidden relative">
+
+        <!-- 1. KANBAN BOARD -->
+        <div v-if="currentTab === 'board'" class="h-full overflow-x-auto p-6">
+          <div class="flex items-start gap-5 min-w-max pb-4 h-full">
+            <div
+              v-for="col in columns"
+              :key="col.id"
+              class="flex flex-col w-80 shrink-0 bg-slate-100/70 dark:bg-slate-900/40 rounded-2xl p-3 border border-slate-200/60 dark:border-slate-800/80"
+              @dragover.prevent
+              @drop.prevent="handleDrop($event, col.id)"
+            >
+              <!-- Column Header -->
+              <div class="flex items-center justify-between pb-3 px-1">
+                <div class="flex items-center gap-2">
+                  <span :class="['w-2.5 h-2.5 rounded-full', col.color]"></span>
+                  <h2 class="font-bold text-sm text-slate-800 dark:text-slate-200">{{ col.title }}</h2>
+                  <span class="text-xs px-2 py-0.5 rounded-full font-mono bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-semibold shadow-xs">
+                    {{ (tasksByColumn[col.id] || []).length }}
+                  </span>
+                </div>
+                <button
+                  @click="openCreateForColumn(col.id)"
+                  class="p-1 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                  title="Add task"
+                >
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Cards -->
+              <div class="flex-1 space-y-3 overflow-y-auto max-h-[calc(100vh-210px)] pr-0.5 pb-2 min-h-[140px]">
+                <div
+                  v-for="task in tasksByColumn[col.id] || []"
+                  :key="task.id"
+                  draggable="true"
+                  @dragstart="handleDragStart($event, task.id)"
+                  @click="openTaskDetail(task.id)"
+                  class="group bg-white dark:bg-slate-800/90 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-700/60 shadow-xs hover:shadow-md hover:border-indigo-400 transition-all cursor-pointer select-none"
+                >
+                  <!-- Card Header: ID, Priority, Points -->
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-[11px] font-semibold text-slate-400 group-hover:text-indigo-600 transition-colors">
+                        {{ task.id }}
+                      </span>
+                      <span :class="['text-[10px] font-semibold px-1.5 py-0.5 rounded border', getPriorityBadge(task.priority)]">
+                        {{ task.priority.toUpperCase() }}
+                      </span>
+                    </div>
+                    <span class="w-5 h-5 rounded text-[11px] font-mono font-semibold bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300 flex items-center justify-center">
+                      {{ task.points }}
+                    </span>
+                  </div>
+
+                  <!-- Card Title -->
+                  <h3 class="text-sm font-semibold text-slate-900 dark:text-slate-100 line-clamp-2 leading-snug mb-2 group-hover:text-indigo-600 transition-colors">
+                    {{ task.title }}
+                  </h3>
+
+                  <!-- Card Tags -->
+                  <div class="flex flex-wrap gap-1.5 mb-3">
+                    <span v-for="l in task.labels" :key="l" class="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                      {{ l }}
+                    </span>
+                  </div>
+
+                  <!-- Card Footer: Subtasks, Due Date, Avatar -->
+                  <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-700/50 text-xs text-slate-400">
+                    <div class="flex items-center gap-2.5">
+                      <span v-if="task.subtasks && task.subtasks.length" class="flex items-center gap-1 font-mono text-[11px]">
+                        ✓ {{ task.subtasks.filter(s => s.completed).length }}/{{ task.subtasks.length }}
+                      </span>
+                      <span v-if="task.dueDate" class="flex items-center gap-1 text-[11px]">
+                        📅 {{ formatDate(task.dueDate) }}
+                      </span>
+                    </div>
+                    <img
+                      :src="getAssignee(task.assigneeId).avatar"
+                      :title="getAssignee(task.assigneeId).name"
+                      class="w-6 h-6 rounded-full object-cover ring-1 ring-slate-200 dark:ring-slate-700"
+                    />
+                  </div>
+                </div>
+
+                <div
+                  v-if="!tasksByColumn[col.id]?.length"
+                  class="h-28 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl flex items-center justify-center text-xs text-slate-400"
+                >
+                  No issues in {{ col.title.toLowerCase() }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. BACKLOG VIEW -->
+        <div v-else-if="currentTab === 'backlog'" class="p-8 max-w-7xl mx-auto space-y-6 overflow-y-auto h-full">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Product Backlog</h2>
+              <p class="text-xs text-slate-500 mt-1">Structured view of all sprint stories, bug fixes, and tasks</p>
+            </div>
+            <button
+              @click="isCreateModalOpen = true"
+              class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm transition-all"
+            >
+              + Add Story
+            </button>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 uppercase font-semibold">
+                <tr>
+                  <th class="py-3 px-4">Key</th>
+                  <th class="py-3 px-4">Title</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4">Priority</th>
+                  <th class="py-3 px-4">Assignee</th>
+                  <th class="py-3 px-4 text-center">Points</th>
+                  <th class="py-3 px-4">Due Date</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                <tr
+                  v-for="t in filteredTasks"
+                  :key="t.id"
+                  @click="openTaskDetail(t.id)"
+                  class="hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer transition-colors"
+                >
+                  <td class="py-3 px-4 font-mono font-semibold text-indigo-600 dark:text-indigo-400">{{ t.id }}</td>
+                  <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">{{ t.title }}</td>
+                  <td class="py-3 px-4" @click.stop>
+                    <select
+                      :value="t.status"
+                      @change="moveTask(t.id, $event.target.value)"
+                      class="px-2 py-1 rounded-md text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-medium"
+                    >
+                      <option value="backlog">Backlog</option>
+                      <option value="todo">To Do</option>
+                      <option value="in_progress">In Progress</option>
+                      <option value="review">In Review</option>
+                      <option value="done">Completed</option>
+                    </select>
+                  </td>
+                  <td class="py-3 px-4">
+                    <span :class="['px-2 py-0.5 rounded text-[10px] font-semibold border', getPriorityBadge(t.priority)]">
+                      {{ t.priority }}
+                    </span>
+                  </td>
+                  <td class="py-3 px-4 flex items-center gap-2">
+                    <img :src="getAssignee(t.assigneeId).avatar" class="w-5 h-5 rounded-full object-cover" />
+                    <span>{{ getAssignee(t.assigneeId).name }}</span>
+                  </td>
+                  <td class="py-3 px-4 text-center font-mono font-bold">{{ t.points }}</td>
+                  <td class="py-3 px-4 text-slate-400 font-mono">{{ formatDate(t.dueDate) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. ANALYTICS VIEW -->
+        <div v-else-if="currentTab === 'analytics'" class="p-8 max-w-7xl mx-auto space-y-8 overflow-y-auto h-full">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Sprint Velocity & Analytics</h2>
+            <p class="text-xs text-slate-500 mt-1">Real-time throughput metrics for Sprint 34</p>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Velocity</span>
+              <div class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">{{ metrics.completedPoints }} pts</div>
+              <p class="text-xs text-emerald-600 font-semibold mt-1">↑ +14.2% vs target</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Completion Rate</span>
+              <div class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">{{ metrics.completionRate }}%</div>
+              <p class="text-xs text-slate-500 mt-1">{{ metrics.completed }} of {{ metrics.total }} resolved</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Urgent Blockers</span>
+              <div class="text-2xl font-extrabold text-rose-600 mt-1">{{ metrics.urgent }}</div>
+              <p class="text-xs text-slate-500 mt-1">Requiring immediate pair review</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Total Points</span>
+              <div class="text-2xl font-extrabold text-indigo-600 mt-1">{{ metrics.totalPoints }} pts</div>
+              <p class="text-xs text-slate-500 mt-1">Across 3 active engineers</p>
+            </div>
+          </div>
+
+          <!-- SVG Velocity Chart -->
+          <div class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white mb-4">Sprint Story Points (Committed vs Delivered)</h3>
+            <svg class="w-full h-52" viewBox="0 0 500 160">
+              <line x1="30" y1="20" x2="480" y2="20" stroke="#e2e8f0" stroke-dasharray="3 3" />
+              <line x1="30" y1="70" x2="480" y2="70" stroke="#e2e8f0" stroke-dasharray="3 3" />
+              <line x1="30" y1="120" x2="480" y2="120" stroke="#cbd5e1" />
+              <g v-for="(sp, idx) in sprintHistory" :key="sp.name">
+                <rect :x="60 + idx*85" :y="120 - (sp.committed/40)*100" width="20" :height="(sp.committed/40)*100" rx="3" fill="#cbd5e1" />
+                <rect :x="84 + idx*85" :y="120 - (sp.completed/40)*100" width="20" :height="(sp.completed/40)*100" rx="3" fill="#6366f1" />
+                <text :x="82 + idx*85" y="140" font-size="10" text-anchor="middle" fill="#64748b">{{ sp.name }}</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 4. TEAM VIEW -->
+        <div v-else-if="currentTab === 'team'" class="p-8 max-w-7xl mx-auto space-y-6 overflow-y-auto h-full">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Engineering Squad Capacity</h2>
+            <p class="text-xs text-slate-500 mt-1">Active team members and sprint workload</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div v-for="m in team" :key="m.id" class="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-4 mb-4">
+                  <img :src="m.avatar" class="w-14 h-14 rounded-2xl object-cover ring-2 ring-slate-100 dark:ring-slate-800 shadow-sm" />
+                  <div>
+                    <h3 class="font-bold text-sm text-slate-900 dark:text-white">{{ m.name }}</h3>
+                    <p class="text-xs text-indigo-600 dark:text-indigo-400 font-medium">{{ m.role }}</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">{{ m.email }}</p>
+                  </div>
+                </div>
+                <div class="space-y-1.5 mb-4">
+                  <div class="flex justify-between text-xs">
+                    <span class="text-slate-500">Weekly Bandwidth:</span>
+                    <span class="font-mono font-bold">{{ m.allocated }} / {{ m.capacity }} hrs</span>
+                  </div>
+                  <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                    <div class="bg-indigo-600 h-2 rounded-full" :style="{ width: `${(m.allocated/m.capacity)*100}%` }"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- ================= DETAIL DRAWER ================= -->
+    <div
+      v-if="selectedTask"
+      class="fixed inset-0 z-50 flex justify-end bg-slate-900/50 backdrop-blur-xs transition-opacity"
+      @click.self="selectedTaskId = null"
+    >
+      <div class="w-full max-w-xl bg-white dark:bg-slate-900 h-full p-6 shadow-2xl flex flex-col space-y-6 overflow-y-auto border-l border-slate-200 dark:border-slate-800">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">{{ selectedTask.id }}</span>
+            <span :class="['text-[10px] font-semibold px-2 py-0.5 rounded border', getPriorityBadge(selectedTask.priority)]">
+              {{ selectedTask.priority }}
+            </span>
+          </div>
+          <button @click="selectedTaskId = null" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white leading-snug">{{ selectedTask.title }}</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">{{ selectedTask.description }}</p>
+        </div>
+
+        <!-- Subtask Checklist -->
+        <div class="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500">Subtask Checklist</h4>
+          <div v-for="st in selectedTask.subtasks || []" :key="st.id" class="flex items-center gap-2.5 text-xs">
+            <input type="checkbox" v-model="st.completed" @change="save" class="rounded text-indigo-600 w-4 h-4 cursor-pointer" />
+            <span :class="{ 'line-through text-slate-400': st.completed }">{{ st.title }}</span>
+          </div>
+        </div>
+
+        <div class="pt-6 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center mt-auto">
+          <button @click="deleteTask(selectedTask.id)" class="px-4 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors">
+            Delete Issue
+          </button>
+          <button @click="selectedTaskId = null" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= CREATE MODAL ================= -->
+    <div
+      v-if="isCreateModalOpen"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
+      @click.self="isCreateModalOpen = false"
+    >
+      <div class="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+        <h3 class="font-bold text-base text-slate-900 dark:text-white">Create New Engineering Issue</h3>
+        
+        <form @submit.prevent="createNewTask" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Title</label>
+            <input
+              v-model="newTitle"
+              type="text"
+              required
+              placeholder="e.g. Implement Webhook retry exponential backoff mechanism"
+              class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Description</label>
+            <textarea
+              v-model="newDesc"
+              rows="3"
+              placeholder="Technical specs and context..."
+              class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+            ></textarea>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Column</label>
+              <select
+                v-model="newStatus"
+                class="w-full p-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+              >
+                <option value="backlog">Backlog</option>
+                <option value="todo">To Do</option>
+                <option value="in_progress">In Progress</option>
+                <option value="review">In Review</option>
+                <option value="done">Completed</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Priority</label>
+              <select
+                v-model="newPriority"
+                class="w-full p-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+              >
+                <option value="urgent">Urgent</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Story Points</label>
+              <select
+                v-model.number="newPoints"
+                class="w-full p-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-mono"
+              >
+                <option :value="1">1 pt</option>
+                <option :value="2">2 pts</option>
+                <option :value="3">3 pts</option>
+                <option :value="5">5 pts</option>
+                <option :value="8">8 pts</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <button
+              type="button"
+              @click="isCreateModalOpen = false"
+              class="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 rounded-xl"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 text-xs font-semibold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm"
+            >
+              Create Issue
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    const { createApp, ref, computed, onMounted } = Vue;
+
+    const initialTasks = [
+      {
+        id: 'ZEN-101',
+        title: 'Architect distributed event bus for WebSocket telemetry',
+        description: 'Design Redis pub/sub broker to fan out real-time telemetry events with <15ms latency.',
+        status: 'in_progress',
+        priority: 'urgent',
+        points: 8,
+        assigneeId: 'user-3',
+        labels: ['Architecture', 'Backend'],
+        dueDate: '2026-11-04',
+        subtasks: [
+          { id: 'st-1', title: 'Draft RFC architecture diagram', completed: true },
+          { id: 'st-2', title: 'Benchmark cluster latency under 50k conn', completed: false }
+        ]
+      },
+      {
+        id: 'ZEN-102',
+        title: 'Refactor Kanban virtual list rendering in Vue 3',
+        description: 'Optimize reactive DOM rendering when boards contain >500 cards.',
+        status: 'in_progress',
+        priority: 'high',
+        points: 5,
+        assigneeId: 'user-2',
+        labels: ['Frontend', 'Vue 3'],
+        dueDate: '2026-11-06',
+        subtasks: [
+          { id: 'st-3', title: 'Profile DOM nodes during drag operation', completed: true }
+        ]
+      },
+      {
+        id: 'ZEN-103',
+        title: 'Migrate CI/CD pipeline to ephemeral Kubernetes runners',
+        description: 'Slash build & test execution times by 45% using autoscaled GCP spot runners.',
+        status: 'review',
+        priority: 'medium',
+        points: 5,
+        assigneeId: 'user-1',
+        labels: ['DevOps', 'CI/CD'],
+        dueDate: '2026-11-03',
+        subtasks: []
+      },
+      {
+        id: 'ZEN-104',
+        title: 'Design tokenized Dark Mode palette with WCAG AAA compliance',
+        description: 'Create harmonious slate/indigo color tokens with 7:1 contrast ratios.',
+        status: 'done',
+        priority: 'medium',
+        points: 3,
+        assigneeId: 'user-2',
+        labels: ['Design', 'Accessibility'],
+        dueDate: '2026-10-30',
+        subtasks: [
+          { id: 'st-4', title: 'Figma tokens export to Tailwind config', completed: true }
+        ]
+      },
+      {
+        id: 'ZEN-105',
+        title: 'Support custom keyboard navigation (Cmd+K command palette)',
+        description: 'Power user shortcuts for quick search, issue navigation, and theme flipping.',
+        status: 'done',
+        priority: 'high',
+        points: 3,
+        assigneeId: 'user-1',
+        labels: ['Feature', 'Frontend'],
+        dueDate: '2026-10-31',
+        subtasks: []
+      },
+      {
+        id: 'ZEN-106',
+        title: 'Multi-tenant database schema isolation review',
+        description: 'Evaluate PostgreSQL row-level security (RLS) vs schema-per-tenant.',
+        status: 'todo',
+        priority: 'urgent',
+        points: 8,
+        assigneeId: 'user-3',
+        labels: ['Database', 'Architecture'],
+        dueDate: '2026-11-08',
+        subtasks: []
+      }
+    ];
+
+    createApp({
+      setup() {
+        const STORAGE_KEY = 'zenith_tasks_store';
+        const saved = localStorage.getItem(STORAGE_KEY);
+        const tasks = ref(saved ? JSON.parse(saved) : initialTasks);
+
+        const currentTab = ref('board');
+        const isDark = ref(false);
+        const searchQuery = ref('');
+        const selectedPriority = ref('all');
+
+        const selectedTaskId = ref(null);
+        const isCreateModalOpen = ref(false);
+
+        const newTitle = ref('');
+        const newDesc = ref('');
+        const newStatus = ref('todo');
+        const newPriority = ref('medium');
+        const newPoints = ref(3);
+
+        const columns = [
+          { id: 'backlog', title: 'Backlog', color: 'bg-slate-400' },
+          { id: 'todo', title: 'To Do', color: 'bg-blue-500' },
+          { id: 'in_progress', title: 'In Progress', color: 'bg-amber-500' },
+          { id: 'review', title: 'In Review', color: 'bg-purple-500' },
+          { id: 'done', title: 'Completed', color: 'bg-emerald-500' }
+        ];
+
+        const team = [
+          { id: 'user-1', name: 'Alex Rivera', role: 'Lead Architect', email: 'alex.r@zenith.dev', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250', capacity: 40, allocated: 28 },
+          { id: 'user-2', name: 'Elena Rostova', role: 'Senior Frontend Engineer', email: 'elena.r@zenith.dev', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=250', capacity: 40, allocated: 35 },
+          { id: 'user-3', name: 'Marcus Chen', role: 'Staff Platform Engineer', email: 'marcus.c@zenith.dev', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=250', capacity: 35, allocated: 32 }
+        ];
+
+        const sprintHistory = [
+          { name: 'Sp 30', committed: 32, completed: 30 },
+          { name: 'Sp 31', committed: 35, completed: 34 },
+          { name: 'Sp 32', committed: 40, completed: 38 },
+          { name: 'Sp 33', committed: 36, completed: 35 },
+          { name: 'Sp 34', committed: 34, completed: 27 }
+        ];
+
+        const save = () => {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks.value));
+        };
+
+        const toggleTheme = () => {
+          isDark.value = !isDark.value;
+          if (isDark.value) {
+            document.documentElement.classList.add('dark');
+            localStorage.setItem('theme', 'dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+            localStorage.setItem('theme', 'light');
+          }
+        };
+
+        onMounted(() => {
+          const savedTheme = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+            isDark.value = true;
+            document.documentElement.classList.add('dark');
+          }
+        });
+
+        const filteredTasks = computed(() => {
+          const q = searchQuery.value.trim().toLowerCase();
+          return tasks.value.filter(t => {
+            const matchesSearch = !q || t.title.toLowerCase().includes(q) || t.id.toLowerCase().includes(q);
+            const matchesPriority = selectedPriority.value === 'all' || t.priority === selectedPriority.value;
+            return matchesSearch && matchesPriority;
+          });
+        });
+
+        const tasksByColumn = computed(() => {
+          const map = { backlog: [], todo: [], in_progress: [], review: [], done: [] };
+          filteredTasks.value.forEach(t => {
+            if (map[t.status]) map[t.status].push(t);
+            else map.backlog.push(t);
+          });
+          return map;
+        });
+
+        const selectedTask = computed(() => tasks.value.find(t => t.id === selectedTaskId.value) || null);
+
+        const metrics = computed(() => {
+          const total = tasks.value.length;
+          const completed = tasks.value.filter(t => t.status === 'done').length;
+          const totalPoints = tasks.value.reduce((acc, t) => acc + (t.points || 0), 0);
+          const completedPoints = tasks.value.filter(t => t.status === 'done').reduce((acc, t) => acc + (t.points || 0), 0);
+          const urgent = tasks.value.filter(t => t.priority === 'urgent' && t.status !== 'done').length;
+          return {
+            total,
+            completed,
+            totalPoints,
+            completedPoints,
+            urgent,
+            completionRate: total > 0 ? Math.round((completed / total) * 100) : 0
+          };
+        });
+
+        const getAssignee = (id) => team.find(m => m.id === id) || { name: 'Unassigned', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=250' };
+
+        const getPriorityBadge = (p) => {
+          if (p === 'urgent') return 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-900/60';
+          if (p === 'high') return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900/60';
+          if (p === 'medium') return 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-900/60';
+          return 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300';
+        };
+
+        const handleDragStart = (e, taskId) => {
+          e.dataTransfer.setData('text/plain', taskId);
+        };
+
+        const handleDrop = (e, colId) => {
+          const id = e.dataTransfer.getData('text/plain');
+          const task = tasks.value.find(t => t.id === id);
+          if (task && task.status !== colId) {
+            task.status = colId;
+            save();
+          }
+        };
+
+        const moveTask = (id, newStatus) => {
+          const task = tasks.value.find(t => t.id === id);
+          if (task) {
+            task.status = newStatus;
+            save();
+          }
+        };
+
+        const openTaskDetail = (id) => { selectedTaskId.value = id; };
+        const openCreateForColumn = (colId) => {
+          newStatus.value = colId;
+          isCreateModalOpen.value = true;
+        };
+
+        const createNewTask = () => {
+          if (!newTitle.value.trim()) return;
+          tasks.value.unshift({
+            id: `ZEN-${tasks.value.length + 101}`,
+            title: newTitle.value.trim(),
+            description: newDesc.value.trim(),
+            status: newStatus.value,
+            priority: newPriority.value,
+            points: newPoints.value,
+            assigneeId: 'user-1',
+            labels: ['Feature'],
+            dueDate: '2026-11-10',
+            subtasks: []
+          });
+          newTitle.value = '';
+          newDesc.value = '';
+          isCreateModalOpen.value = false;
+          save();
+        };
+
+        const deleteTask = (id) => {
+          tasks.value = tasks.value.filter(t => t.id !== id);
+          selectedTaskId.value = null;
+          save();
+        };
+
+        const formatDate = (dateStr) => {
+          if (!dateStr) return '';
+          const [year, month, day] = dateStr.split('-');
+          const date = new Date(year, month - 1, day);
+          return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        };
+
+        return {
+          currentTab,
+          isDark,
+          searchQuery,
+          selectedPriority,
+          columns,
+          team,
+          tasks,
+          filteredTasks,
+          tasksByColumn,
+          selectedTaskId,
+          selectedTask,
+          isCreateModalOpen,
+          newTitle,
+          newDesc,
+          newStatus,
+          newPriority,
+          newPoints,
+          metrics,
+          sprintHistory,
+          toggleTheme,
+          getAssignee,
+          getPriorityBadge,
+          handleDragStart,
+          handleDrop,
+          moveTask,
+          openTaskDetail,
+          openCreateForColumn,
+          createNewTask,
+          deleteTask,
+          save,
+          formatDate
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
+

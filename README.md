@@ -1,50 +1,20 @@
-# Taskflow
+# Tasks — Simple Task Manager
 
-A minimalist task and workflow manager built with Vue 3 and Tailwind CSS v4.
+A clean, minimalist task and workflow manager in a single, simple `index.html` file using Vue 3 and Tailwind CSS.
 
-## Quick Start
+## How to Run
 
-```bash
-npm install
-npm run dev
-```
+Just **double-click** [`index.html`](file:///c:/Users/SAGRIKA/vue/index.html) or open it directly in any browser (Chrome, Edge, Safari, Firefox). 
 
-> **Instant Preview:** Double-click `index-standalone.html` to open and test the app directly in your browser with zero install.
+No terminal, no `npm install`, and no build tools required.
 
 ## Features
 
 - **Board & List Views:** Switch between a 3-column Kanban board (with drag-and-drop) and a clean list view.
-- **Task Management:** Create, edit, and delete tasks with priority tags (Low, Med, High) and due dates.
+- **Task Management:** Create, edit, and delete tasks with priority (Low, Med, High) and due dates.
 - **Search & Filter:** Find tasks instantly by title or priority.
-- **Dark Mode:** Light and dark theme toggle (saved to local storage).
-- **Persistent:** All data is saved automatically in `localStorage`.
-
-## Project Structure
-
-```
-├── index-standalone.html      # Instant 1-click preview (no install needed)
-├── index.html                 # Vite HTML entry
-├── package.json               # Dependencies
-├── vite.config.js             # Vite + Tailwind v4 config
-└── src/
-    ├── main.js                # App entry point
-    ├── App.vue                # Main layout and theme handler
-    ├── style.css              # Tailwind v4 import & dark mode setup
-    ├── stores/
-    │   └── taskStore.js       # Pinia store for tasks, filters & localStorage
-    └── components/
-        ├── Navbar.vue         # Header, search, view toggle & add button
-        ├── KanbanBoard.vue    # 3-column drag-and-drop board
-        ├── ListView.vue       # List view alternative
-        └── TaskModal.vue      # Create & edit task dialog
-```
-
-## Tech Stack
-
-- **Vue 3** (`<script setup>` + Composition API)
-- **Pinia** (State management)
-- **Tailwind CSS v4** (`@tailwindcss/vite`)
-- **Vite** (Build tool)
+- **Dark & Light Mode:** Toggle between light and dark themes.
+- **Persistent:** Saves all tasks automatically to your browser's `localStorage`.
 
 ## License
 
